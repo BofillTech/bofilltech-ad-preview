@@ -98,7 +98,20 @@ async function windsorQuery(apiKey, params) {
 // ---------------------------------------------------------------------------
 export default async function handler(req, res) {
   // CORS headers
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  // Only the reports site may call this API from a browser on another origin.
+  // (Same-origin requests, e.g. from this app's own pages, are not affected by CORS.)
+  const ALLOWED_ORIGINS = [
+    "https://reports.bofilltech.com",
+    "https://bofilltech.com",
+    "https://www.bofilltech.com",
+    "https://bofilltech.github.io",
+    "https://bofilltech-ad-preview.vercel.app",
+  ];
+  const origin = req.headers.origin;
+  if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+  }
+  res.setHeader("Vary", "Origin");
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
@@ -109,12 +122,7 @@ export default async function handler(req, res) {
   const { account } = req.query;
 
   if (!account || !VALID_ACCOUNTS.has(account)) {
-    return res.status(400).json({
-      error: "Invalid or missing account ID",
-      valid_accounts: Object.fromEntries(
-        Object.entries(ACCOUNT_MAP).map(([id, v]) => [id, v.name])
-      ),
-    });
+    return res.status(400).json({ error: "Invalid or missing account ID" });
   }
 
   const WINDSOR_KEY = process.env.WINDSOR_API_KEY;
