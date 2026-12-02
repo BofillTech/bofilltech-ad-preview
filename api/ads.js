@@ -100,7 +100,17 @@ export default async function handler(req, res) {
   // CORS headers
   // Only the reports site may call this API from a browser on another origin.
   // (Same-origin requests, e.g. from this app's own pages, are not affected by CORS.)
-  res.setHeader("Access-Control-Allow-Origin", "https://reports.bofilltech.com");
+  const ALLOWED_ORIGINS = [
+    "https://reports.bofilltech.com",
+    "https://bofilltech.com",
+    "https://www.bofilltech.com",
+    "https://bofilltech.github.io",
+    "https://bofilltech-ad-preview.vercel.app",
+  ];
+  const origin = req.headers.origin;
+  if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+  }
   res.setHeader("Vary", "Origin");
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
